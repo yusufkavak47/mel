@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sana bir sorum var 💖</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    min-height: 100vh;
+    background: linear-gradient(135deg, #1a0a12 0%, #2d0d1f 25%, #1f0a1a 50%, #0d0812 75%, #1a0a12 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+  .bg-overlay {
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(255,105,180,0.12) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(219,112,147,0.10) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(255,20,147,0.08) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+  .hearts-container {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    overflow: hidden;
+  }
+  .heart-bg {
+    position: absolute;
+    font-size: 14px;
+    opacity: 0;
+    animation: floatHeart linear infinite;
+    pointer-events: none;
+  }
+  @keyframes floatHeart {
+    0% { transform: translateY(110vh) rotate(-10deg); opacity: 0; }
+    10% { opacity: 0.4; }
+    90% { opacity: 0.2; }
+    100% { transform: translateY(-10vh) rotate(10deg); opacity: 0; }
+  }
+  .main-card {
+    position: relative;
+    z-index: 10;
+    text-align: center;
+    padding: 48px 36px;
+    max-width: 420px;
+    width: 90%;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,182,193,0.18);
+    border-radius: 32px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    box-shadow: 0 8px 60px rgba(255,20,147,0.15), inset 0 1px 0 rgba(255,255,255,0.08);
+    animation: cardEntrance 0.8s cubic-bezier(0.34,1.56,0.64,1) both;
+  }
+  @keyframes cardEntrance {
+    from { opacity: 0; transform: scale(0.85) translateY(30px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  .emoji-top {
+    font-size: 42px;
+    display: block;
+    margin-bottom: 20px;
+    animation: pulse 2.5s ease-in-out infinite;
+  }
+  @keyframes pulse {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.12); }
+  }
+  .question {
+    font-size: 18px;
+    font-weight: 600;
+    color: rgba(255,220,230,0.95);
+    line-height: 1.5;
+    margin-bottom: 40px;
+    text-shadow: 0 0 30px rgba(255,105,180,0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 16px;
+  }
+  .btn-yes {
+    background: linear-gradient(135deg, #e91e8c, #c2185b, #e91e8c);
+    background-size: 200% 200%;
+    color: white;
+    border: none;
+    border-radius: 50px;
+    padding: 16px 40px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 18px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.2s ease;
+    box-shadow: 0 4px 25px rgba(233,30,140,0.4);
+    animation: bgShift 3s ease infinite;
+    letter-spacing: 0.5px;
+  }
+  @keyframes bgShift {
+    0%, 100% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+  }
+  .btn-yes:hover {
+    transform: scale(1.08);
+    box-shadow: 0 8px 40px rgba(233,30,140,0.6);
+  }
+  .btn-yes:active { transform: scale(0.97); }
+  .btn-no {
+    background: rgba(255,255,255,0.07);
+    color: rgba(255,200,215,0.7);
+    border: 1px solid rgba(255,182,193,0.25);
+    border-radius: 50px;
+    padding: 12px 28px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 15px;
+    font-weight: 400;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    position: fixed;
+    z-index: 20;
+    white-space: nowrap;
+    backdrop-filter: blur(10px);
+  }
+  .btn-no:hover {
+    background: rgba(255,255,255,0.1);
+    box-shadow: 0 2px 15px rgba(255,182,193,0.2);
+  }
+  .toast {
+    position: fixed;
+    z-index: 100;
+    background: rgba(40,10,25,0.85);
+    border: 1px solid rgba(255,182,193,0.3);
+    color: rgba(255,220,230,0.95);
+    padding: 12px 22px;
+    border-radius: 50px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    backdrop-filter: blur(12px);
+    pointer-events: none;
+    animation: toastIn 0.4s cubic-bezier(0.34,1.56,0.64,1) both;
+    box-shadow: 0 4px 20px rgba(255,20,147,0.2);
+  }
+  @keyframes toastIn {
+    from { opacity: 0; transform: scale(0.7) translateY(10px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
+  }
+  @keyframes toastOut {
+    from { opacity: 1; transform: scale(1); }
+    to { opacity: 0; transform: scale(0.8) translateY(-10px); }
+  }
+  .yes-screen {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    background: rgba(10,3,8,0);
+    transition: background 1.2s ease;
+    padding: 20px;
+  }
+  .yes-screen.active { display: flex; }
+  .yes-screen.show { background: rgba(10,3,8,0.92); }
+  .yes-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,182,193,0.25);
+    border-radius: 28px;
+    padding: 40px 32px;
+    max-width: 400px;
+    width: 100%;
+    backdrop-filter: blur(30px);
+    -webkit-backdrop-filter: blur(30px);
+    box-shadow: 0 20px 80px rgba(255,20,147,0.2), inset 0 1px 0 rgba(255,255,255,0.1);
+    opacity: 0;
+    transform: scale(0.85) translateY(30px);
+    transition: opacity 0.8s ease 0.4s, transform 0.8s cubic-bezier(0.34,1.56,0.64,1) 0.4s;
+    text-align: left;
+    max-height: 85vh;
+    overflow-y: auto;
+  }
+  .yes-card::-webkit-scrollbar { width: 3px; }
+  .yes-card::-webkit-scrollbar-track { background: transparent; }
+  .yes-card::-webkit-scrollbar-thumb { background: rgba(255,182,193,0.3); border-radius: 10px; }
+  .yes-card.show {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+  .yes-header {
+    font-size: 22px;
+    text-align: center;
+    margin-bottom: 24px;
+    animation: pulse 2s ease-in-out infinite;
+  }
+  .typewriter-text {
+    font-size: 14.5px;
+    line-height: 1.9;
+    color: rgba(255,215,225,0.88);
+    font-weight: 300;
+    min-height: 20px;
+  }
+  .dipnot {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(255,182,193,0.15);
+    font-size: 12px;
+    color: rgba(255,182,193,0.5);
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .dipnot strong { color: rgba(255,182,193,0.7); font-style: normal; }
+  .dipnot.show { opacity: 1; }
+  .ending-msg {
+    margin-top: 20px;
+    font-size: 14px;
+    color: rgba(255,182,193,0.7);
+    text-align: center;
+    font-style: italic;
+    opacity: 0;
+    transition: opacity 0.8s ease;
+  }
+  .ending-msg.show { opacity: 1; }
+  .btn-bas {
+    display: block;
+    margin: 24px auto 0;
+    background: linear-gradient(135deg, #6a1a3a, #a01050);
+    color: rgba(255,220,230,0.95);
+    border: 1px solid rgba(255,182,193,0.3);
+    border-radius: 50px;
+    padding: 14px 36px;
+    font-family: 'Poppins', sans-serif;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    opacity: 0;
+    transition: opacity 0.8s ease, transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 20px rgba(160,16,80,0.4);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .btn-bas.show { opacity: 1; }
+  .btn-bas:hover { transform: scale(1.05); box-shadow: 0 8px 30px rgba(160,16,80,0.6); }
+  .btn-bas:active { transform: scale(0.97); }
+  .explosion-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: black;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+  .explosion-overlay.active { display: flex; }
+  .explosion-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transform: scale(0.1) rotate(-15deg);
+    transition: none;
+    filter: brightness(0) contrast(2);
+  }
+  .explosion-particle {
+    position: absolute;
+    pointer-events: none;
+    font-size: 24px;
+    animation: explodeParticle 0.8s ease-out forwards;
+  }
+  @keyframes explodeParticle {
+    0% { transform: translate(0,0) scale(0); opacity: 1; }
+    100% { transform: translate(var(--tx), var(--ty)) scale(1.5); opacity: 0; }
+  }
+  .shockwave {
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 4px solid rgba(255,200,50,0.9);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%,-50%) scale(0);
+    animation: shockwaveExpand 0.6s ease-out forwards;
+  }
+  @keyframes shockwaveExpand {
+    0% { transform: translate(-50%,-50%) scale(0); opacity: 1; border-width: 6px; }
+    100% { transform: translate(-50%,-50%) scale(80); opacity: 0; border-width: 1px; }
+  }
+  .flash {
+    position: fixed;
+    inset: 0;
+    background: white;
+    z-index: 600;
+    pointer-events: none;
+    animation: flashOut 0.4s ease-out forwards;
+  }
+  @keyframes flashOut {
+    0% { opacity: 1; }
+    100% { opacity: 0; }
+  }
+  .rain-heart {
+    position: fixed;
+    font-size: 18px;
+    pointer-events: none;
+    z-index: 300;
+    animation: rainDown 2.5s cubic-bezier(0.25,0.46,0.45,0.94) forwards;
+  }
+  @keyframes rainDown {
+    0% { transform: translateY(-20px) rotate(-15deg); opacity: 1; }
+    100% { transform: translateY(105vh) rotate(20deg); opacity: 0; }
+  }
+  @media (max-width: 380px) {
+    .main-card { padding: 36px 24px; }
+    .question { font-size: 15px; }
+    .btn-yes { font-size: 16px; padding: 14px 32px; }
+    .yes-card { padding: 32px 24px; }
+    .typewriter-text { font-size: 13.5px; }
+  }
+</style>
+</head>
+<body>
+<div class="bg-overlay"></div>
+<div class="hearts-container" id="heartsContainer"></div>
+
+<div class="main-card" id="mainCard">
+  <span class="emoji-top">🌸</span>
+  <p class="question">SEN AŞİRET GELİNİ OLMAK İSTERSİN YOKSAM YOH</p>
+  <div class="buttons">
+    <button class="btn-yes" id="btnYes" onclick="handleYes()">Evet 💖</button>
+  </div>
+</div>
+
+<button class="btn-no" id="btnNo" onclick="handleNo()">Hayır 🙄</button>
+
+<div class="yes-screen" id="yesScreen">
+  <div class="yes-card" id="yesCard">
+    <div class="yes-header">💌</div>
+    <p class="typewriter-text" id="typewriterText"></p>
+    <div class="dipnot" id="dipnot"><strong>DİPNOT:</strong> yazılımcı adam her şekilde söyleyemese bile kodlarla bunu anlatır canım...</div>
+    <p class="ending-msg" id="endingMsg">Bunu okurken gülümsediysen görev başarıyla tamamlandı 😌💖</p>
+    <button class="btn-bas" id="btnBas" onclick="handleBas()">BAS</button>
+  </div>
+</div>
+
+<div class="explosion-overlay" id="explosionOverlay">
+  <div class="shockwave" id="shockwave"></div>
+  <img class="explosion-img" id="explosionImg" src="data:image/jpeg;base64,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" alt="sürpriz" />
+</div>
+
+<script>
+  const messages = [
+    "Emin misin? 🥺","Bak kırılırım ama :)","Bence yanlış buton 😌",
+    "Kaçman çok tatlı ama 😅","Bir daha düşün bence 💖","Neden? 🥺",
+    "Hayır deme ya... 💔","Son şansın sakın ha 😌"
+  ];
+  const hearts = ["💖","💗","💓","💕","🌸","✨","💝","💞"];
+  let noCount = 0, yesScale = 1;
+  const btnNo = document.getElementById('btnNo');
+  const btnYes = document.getElementById('btnYes');
+
+  function initBgHearts() {
+    const container = document.getElementById('heartsContainer');
+    for (let i = 0; i < 18; i++) {
+      const h = document.createElement('div');
+      h.className = 'heart-bg';
+      h.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+      h.style.left = Math.random() * 100 + '%';
+      h.style.animationDuration = (8 + Math.random() * 12) + 's';
+      h.style.animationDelay = (Math.random() * 10) + 's';
+      h.style.fontSize = (10 + Math.random() * 14) + 'px';
+      container.appendChild(h);
+    }
+  }
+  initBgHearts();
+
+  function placeNoButton() {
+    const margin = 20;
+    const bw = btnNo.offsetWidth || 120;
+    const bh = btnNo.offsetHeight || 48;
+    const x = margin + Math.random() * (window.innerWidth - bw - margin * 2);
+    const y = margin + Math.random() * (window.innerHeight - bh - margin * 2);
+    btnNo.style.left = x + 'px';
+    btnNo.style.top = y + 'px';
+    btnNo.style.right = 'auto';
+    btnNo.style.bottom = 'auto';
+  }
+
+  btnNo.style.left = (window.innerWidth / 2 - 60) + 'px';
+  btnNo.style.top = (window.innerHeight / 2 + 80) + 'px';
+
+  function handleNo() {
+    noCount++;
+    yesScale = Math.min(1 + noCount * 0.12, 2.2);
+    btnYes.style.transform = `scale(${yesScale})`;
+    btnYes.style.boxShadow = `0 ${4 + noCount * 3}px ${25 + noCount * 8}px rgba(233,30,140,${Math.min(0.4 + noCount * 0.05, 0.8)})`;
+    const msg = messages[noCount % messages.length];
+    showToast(msg);
+    setTimeout(() => placeNoButton(), 80);
+  }
+
+  function showToast(text) {
+    document.querySelectorAll('.toast').forEach(t => t.remove());
+    const toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = text;
+    const x = 20 + Math.random() * (window.innerWidth - 240);
+    const y = 60 + Math.random() * (window.innerHeight - 180);
+    toast.style.left = Math.min(x, window.innerWidth - 200) + 'px';
+    toast.style.top = y + 'px';
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.animation = 'toastOut 0.4s ease forwards';
+      setTimeout(() => toast.remove(), 400);
+    }, 2200);
+  }
+
+  const fullText = `Bugün seninle vakit geçirmek o kadar iyi geldi ki anlatamam. İlk buluşma olmasına rağmen yanında hiç yabancılık çekmedim, aksine uzun zamandır tanıyormuşum gibi huzurlu hissettim. Gülüşün zaten ayrı bir olay… İnsan durup dururken niye sırıtıyor diye düşündürtüyor :) Bir de kokun var ya… resmen aklımda kaldı.
+
+Bir şeyin hızlı gitmesinden korkmanı da gerçekten anlıyorum. Çünkü güzel hissettiren şeyler bazen insanı korkutuyor. Ama ben sende acele edip geçilecek bir şey değil, değer verilecek bir insan görüyorum. O yüzden seni her zaman korumak, üzmemek, ilk gün nasıl özen gösteriyorsam hep öyle davranmak istiyorum.
+
+Garip olan şu ki; daha bugün buluşmamıza rağmen içimde uzun zamandır hissetmediğim şeyler oluştu. Sanki bir yerde küçük küçük bir şeyler filizlenmeye başladı. Ve bunun sebebi tamamen sensin.
+
+Kısacası bugün bana çok iyi geldin. İyi ki tanıştık. Ve sanırım ben senin gülüşüne biraz fazla düştüm :)`;
+
+  function handleYes() {
+    const yesScreen = document.getElementById('yesScreen');
+    const yesCard = document.getElementById('yesCard');
+    yesScreen.classList.add('active');
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      yesScreen.classList.add('show');
+      setTimeout(() => yesCard.classList.add('show'), 100);
+      setTimeout(() => startTypewriter(), 600);
+    }));
+    btnNo.style.display = 'none';
+  }
+
+  function startTypewriter() {
+    const el = document.getElementById('typewriterText');
+    let i = 0;
+    const speed = 28;
+    function type() {
+      if (i < fullText.length) {
+        const char = fullText[i];
+        el.innerHTML += char === '\n' ? '<br>' : char;
+        i++;
+        document.getElementById('yesCard').scrollTop = 9999;
+        setTimeout(type, speed + (char === '.' || char === '…' ? 180 : char === ',' ? 60 : 0));
+      } else {
+        setTimeout(() => {
+          document.getElementById('dipnot').classList.add('show');
+          setTimeout(() => {
+            document.getElementById('endingMsg').classList.add('show');
+            setTimeout(() => {
+              document.getElementById('btnBas').classList.add('show');
+              startHeartRain();
+            }, 400);
+          }, 800);
+        }, 600);
+      }
+    }
+    type();
+  }
+
+  function startHeartRain() {
+    let count = 0;
+    const rainHearts = ["💖","💗","💓","💕","💝","🌸","✨","💞","🫶"];
+    const interval = setInterval(() => {
+      if (count > 40) { clearInterval(interval); return; }
+      const h = document.createElement('div');
+      h.className = 'rain-heart';
+      h.textContent = rainHearts[Math.floor(Math.random() * rainHearts.length)];
+      h.style.left = (5 + Math.random() * 90) + '%';
+      h.style.top = '-30px';
+      h.style.animationDuration = (2 + Math.random() * 2) + 's';
+      h.style.animationDelay = Math.random() * 0.5 + 's';
+      h.style.fontSize = (14 + Math.random() * 16) + 'px';
+      document.body.appendChild(h);
+      setTimeout(() => h.remove(), 4000);
+      count++;
+    }, 100);
+  }
+
+  function handleBas() {
+    const overlay = document.getElementById('explosionOverlay');
+    overlay.classList.add('active');
+
+    const flash = document.createElement('div');
+    flash.className = 'flash';
+    document.body.appendChild(flash);
+    setTimeout(() => flash.remove(), 500);
+
+    const emojis = ['💥','⚡','🔥','✨','💫','🌟','😤','👊'];
+    const cx = window.innerWidth / 2;
+    const cy = window.innerHeight / 2;
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement('div');
+      p.className = 'explosion-particle';
+      p.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+      const angle = (i / 24) * Math.PI * 2;
+      const dist = 120 + Math.random() * 180;
+      p.style.setProperty('--tx', Math.cos(angle) * dist + 'px');
+      p.style.setProperty('--ty', Math.sin(angle) * dist + 'px');
+      p.style.left = cx + 'px';
+      p.style.top = cy + 'px';
+      p.style.animationDelay = (Math.random() * 0.2) + 's';
+      overlay.appendChild(p);
+    }
+
+    const img = document.getElementById('explosionImg');
+    setTimeout(() => {
+      img.style.transition = 'transform 0.15s cubic-bezier(0.34,1.56,0.64,1), opacity 0.15s ease, filter 0.4s ease';
+      img.style.opacity = '1';
+      img.style.transform = 'scale(1.08) rotate(2deg)';
+      img.style.filter = 'brightness(1) contrast(1)';
+    }, 80);
+
+    setTimeout(() => {
+      img.style.transform = 'scale(1) rotate(0deg)';
+    }, 300);
+
+    setTimeout(() => {
+      document.querySelectorAll('.explosion-particle').forEach(p => p.remove());
+    }, 1500);
+
+    overlay.addEventListener('click', () => {
+      overlay.style.opacity = '0';
+      overlay.style.transition = 'opacity 0.4s ease';
+      setTimeout(() => {
+        overlay.classList.remove('active');
+        overlay.style.opacity = '';
+        overlay.style.transition = '';
+      }, 400);
+    });
+  }
+</script>
+</body>
+</html>
